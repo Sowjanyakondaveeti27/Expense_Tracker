@@ -8,6 +8,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    
     path('', include(('accounts.urls', 'accounts'), namespace='accounts')),
     path('', include(('expense_manager.urls', 'expense_manager'),
                      namespace='expense_manager')),

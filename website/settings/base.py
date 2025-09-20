@@ -2,14 +2,22 @@
 import os
 import json
 
+# get secrets from secrets.json
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(BASE_DIR, 'secrets.json')) as f:
+    secrets = json.load(f)
+
+
 # django core only ImproperlyConfigured exception
 from django.core.exceptions import ImproperlyConfigured
+# Database (add this to base.py or local.py)
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR + '/db.sqlite3',
+    }
+}
 
-
-# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-# Application definition
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -37,6 +45,8 @@ MIDDLEWARE = [
 
 # root url
 ROOT_URLCONF = 'website.urls'
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 
 # templates
 TEMPLATES = [
@@ -90,9 +100,9 @@ USE_L10N = True
 
 USE_TZ = True
 
-# get secrets from secrets.json or decouple can be used
-with open('secrets.json') as f:
-    secrets = json.loads(f.read())  # secrets dictionary
+# # get secrets from secrets.json or decouple can be used
+# with open('secrets.json') as f:
+#     secrets = json.loads(f.read())  # secrets dictionary
 
 
 def get_secret(setting, secrets=secrets):
@@ -102,9 +112,15 @@ def get_secret(setting, secrets=secrets):
         error_msg = 'Set the {0} environment variable'.format(setting)
     raise ImproperlyConfigured(error_msg)
 
+SECRET_KEY = get_secret("SECRET_KEY")
 
+DEBUG = secrets.get("DEBUG", False)
 # login urls
 
 LOGIN_REDIRECT_URL = 'expense_manager:dashboard'
 LOGIN_URL = 'accounts:login'
 LOGOUT_URL = 'accounts:logout'
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+DEBUG=True
+STATIC_URL = '/static/'
+
